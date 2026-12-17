@@ -1,0 +1,6 @@
+fastapi>=0.115,<1
+openai>=1.59,<4
+pandas>=2.2,<4
+plotly>=5.24,<8
+pydantic>=2.9,<3
+uvicorn>=0.30,<1
