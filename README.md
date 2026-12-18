@@ -1,4 +1,4 @@
-# AI Analytics Demo
+# AI Analytics Experimental
 
 A minimal, dataset-driven analytics app with three views: a **Dashboard**, an **Ask AI** chat and a **Data viewer**. The assistant uses **native LLM function calling** — it inspects the schema, writes read-only SQL, computes statistics and asks for charts/tables/KPI cards. There is no RAG, embedding or keyword routing.
 
