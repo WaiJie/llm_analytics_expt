@@ -2,6 +2,17 @@
 
 A minimal, dataset-driven analytics app with three views: a **Dashboard**, an **Ask AI** chat and a **Data viewer**. The assistant uses **native LLM function calling** — it inspects the schema, writes read-only SQL, computes statistics and asks for charts/tables/KPI cards. There is no RAG, embedding or keyword routing.
 
+## Screenshots
+
+![Dashboard](docs/screenshots/dashboard.jpeg)
+*Dashboard - KPIs, filters and the state choropleth.*
+
+![Guided demo](docs/screenshots/guided-demo.jpeg)
+*Guided demo - a precomputed walkthrough with SQL, results, a chart and the interpretation.*
+
+![Data viewer](docs/screenshots/data-viewer.jpeg)
+*Data viewer - browse the bundled SQLite tables.*
+
 ## Stack
 
 - Frontend: React + TypeScript, Vite, Tailwind CSS, shadcn-style UI primitives, Plotly

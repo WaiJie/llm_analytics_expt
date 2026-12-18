@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowUpRight, RefreshCw } from 'lucide-react'
+import { ArrowUpRight, ChevronDown, RefreshCw, X } from 'lucide-react'
 import { getSummary } from '../lib/api'
 import { formatValue } from '../lib/format'
 import { FOCUS_RING } from '../lib/ui'
@@ -15,7 +15,7 @@ const SOURCE_URL = 'https://www.kaggle.com/datasets/vivek468/superstore-dataset-
 // Natural content height at scale 1 (page header, key metrics, 2x2 charts).
 // On desktop the dashboard is zoomed down proportionally to fit the window
 // instead of being squashed or scrolled.
-const DESIGN_HEIGHT = 1040
+const DESIGN_HEIGHT = 1060
 const MIN_SCALE = 0.6
 
 function useFitScale(containerRef: React.RefObject<HTMLDivElement | null>): number {
@@ -43,9 +43,9 @@ function useFitScale(containerRef: React.RefObject<HTMLDivElement | null>): numb
   return scale
 }
 
-const HEADER_ACTION = `inline-flex h-8 items-center gap-1.5 rounded-[2px] border border-line-strong bg-transparent px-2.5 font-mono text-[9.5px] uppercase tracking-[0.12em] text-ink-soft transition-colors hover:border-ink/40 hover:text-ink ${FOCUS_RING}`
+const HEADER_ACTION = `inline-flex h-8 items-center gap-1.5 rounded-[2px] border border-ink/30 bg-transparent px-2.5 font-mono text-[9.5px] uppercase tracking-[0.12em] text-ink transition-colors hover:border-ink/60 hover:bg-surface-muted/40 ${FOCUS_RING}`
 
-function FilterSelect({
+function FilterTopic({
   label,
   value,
   onChange,
@@ -56,15 +56,39 @@ function FilterSelect({
   onChange: (value: string) => void
   options: { value: string; label: string }[]
 }) {
+  const active = Boolean(value)
+  const selected = options.find((option) => option.value === value)
   return (
     <label
-      className={`inline-flex h-8 items-center gap-2 rounded-[2px] border border-line-strong bg-transparent px-2.5 font-mono text-[9.5px] uppercase tracking-[0.12em] text-muted transition-colors hover:border-ink/40 ${FOCUS_RING}`}
+      className={`group relative inline-flex h-9 min-w-[8.5rem] flex-1 cursor-pointer items-center gap-2 rounded-md border px-2.5 transition-colors focus-within:ring-2 focus-within:ring-accent/30 focus-within:ring-offset-1 focus-within:ring-offset-app ${
+        active
+          ? 'border-accent/60 bg-brand-soft hover:border-accent'
+          : 'border-line-strong bg-surface/70 hover:border-ink/40 hover:bg-surface'
+      }`}
     >
-      <span>{label}</span>
+      <span className="shrink-0 font-mono text-[8px] font-medium uppercase tracking-[0.14em] text-muted">
+        {label}
+      </span>
+      <span
+        className={`min-w-0 flex-1 truncate font-serif text-[12.5px] leading-none ${
+          active ? 'font-medium text-ink' : 'text-ink-soft'
+        }`}
+      >
+        {selected?.label ?? 'All'}
+      </span>
+      <ChevronDown
+        aria-hidden="true"
+        size={11}
+        strokeWidth={2}
+        className={`shrink-0 transition-colors ${
+          active ? 'text-accent' : 'text-muted group-hover:text-ink'
+        }`}
+      />
       <select
+        aria-label={`Filter by ${label.toLowerCase()}`}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="max-w-28 bg-transparent text-[9.5px] uppercase tracking-[0.12em] text-ink outline-none"
+        className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
       >
         <option value="">All</option>
         {options.map((option) => (
@@ -85,11 +109,12 @@ function DashboardSkeleton() {
         <div className="mb-6 border-b border-ink/80 pb-5">
           <div className="h-9 w-2/3 max-w-md rounded-[2px] bg-surface-muted" />
           <div className="mt-3 h-3.5 w-80 rounded-[2px] bg-surface-muted" />
-          <div className="mt-5 flex flex-wrap gap-2">
-            {Array.from({ length: 5 }).map((_, index) => (
-              <div key={index} className="h-8 w-24 rounded-[2px] bg-surface-muted" />
-            ))}
-          </div>
+        </div>
+        <div className="mb-5 flex flex-wrap items-center gap-2 md:flex-nowrap">
+          <div className="h-9 w-20 rounded-md bg-surface-muted" />
+          {Array.from({ length: 5 }).map((_, index) => (
+            <div key={index} className="h-9 min-w-[8.5rem] flex-1 rounded-md bg-surface-muted" />
+          ))}
         </div>
         <div className="mb-3 h-2.5 w-24 rounded bg-surface-muted" />
         <div className="grid grid-cols-2 gap-px border-y-2 border-line-strong bg-line sm:grid-cols-3 xl:grid-cols-6">
@@ -164,49 +189,6 @@ export function Dashboard() {
           <PageHeader
             title="Sales and profit overview"
             description="How the Superstore business is performing across revenue, profit, orders and customers."
-            meta={
-              summary?.filter_options
-                ? [
-                    <div key="filters" className="flex flex-wrap items-center gap-2">
-                      <FilterSelect
-                        label="Year"
-                        value={filters.year ?? ''}
-                        onChange={(value) => updateFilter('year', value)}
-                        options={summary.filter_options.years.map((year) => ({ value: year, label: year }))}
-                      />
-                      <FilterSelect
-                        label="Month"
-                        value={filters.month ?? ''}
-                        onChange={(value) => updateFilter('month', value)}
-                        options={summary.filter_options.months}
-                      />
-                      <FilterSelect
-                        label="Region"
-                        value={filters.region ?? ''}
-                        onChange={(value) => updateFilter('region', value)}
-                        options={summary.filter_options.regions.map((region) => ({ value: region, label: region }))}
-                      />
-                      <FilterSelect
-                        label="Segment"
-                        value={filters.segment ?? ''}
-                        onChange={(value) => updateFilter('segment', value)}
-                        options={summary.filter_options.segments.map((segment) => ({ value: segment, label: segment }))}
-                      />
-                      <FilterSelect
-                        label="Category"
-                        value={filters.category ?? ''}
-                        onChange={(value) => updateFilter('category', value)}
-                        options={summary.filter_options.categories.map((category) => ({ value: category, label: category }))}
-                      />
-                      {activeFilterCount > 0 && (
-                        <button type="button" onClick={() => setFilters({})} className={HEADER_ACTION}>
-                          Clear
-                        </button>
-                      )}
-                    </div>,
-                  ]
-                : undefined
-            }
             actions={
               <>
                 <button type="button" onClick={load} disabled={refreshing} className={HEADER_ACTION}>
@@ -220,6 +202,58 @@ export function Dashboard() {
               </>
             }
           />
+
+          {summary?.filter_options && (
+            <div
+              role="group"
+              aria-label="Filters"
+              className="-mt-1 mb-5 flex flex-wrap items-center gap-2 md:flex-nowrap"
+            >
+              <span className="inline-flex h-9 shrink-0 items-center rounded-md bg-brand px-2.5 font-mono text-[8.5px] font-semibold uppercase leading-none tracking-[0.18em] text-ink shadow-sm">
+                Filters
+              </span>
+              <FilterTopic
+                label="Year"
+                value={filters.year ?? ''}
+                onChange={(value) => updateFilter('year', value)}
+                options={summary.filter_options.years.map((year) => ({ value: year, label: year }))}
+              />
+              <FilterTopic
+                label="Month"
+                value={filters.month ?? ''}
+                onChange={(value) => updateFilter('month', value)}
+                options={summary.filter_options.months}
+              />
+              <FilterTopic
+                label="Region"
+                value={filters.region ?? ''}
+                onChange={(value) => updateFilter('region', value)}
+                options={summary.filter_options.regions.map((region) => ({ value: region, label: region }))}
+              />
+              <FilterTopic
+                label="Segment"
+                value={filters.segment ?? ''}
+                onChange={(value) => updateFilter('segment', value)}
+                options={summary.filter_options.segments.map((segment) => ({ value: segment, label: segment }))}
+              />
+              <FilterTopic
+                label="Category"
+                value={filters.category ?? ''}
+                onChange={(value) => updateFilter('category', value)}
+                options={summary.filter_options.categories.map((category) => ({ value: category, label: category }))}
+              />
+              {activeFilterCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setFilters({})}
+                  className={`inline-flex h-9 shrink-0 items-center gap-1 rounded-md border border-accent/40 bg-surface px-2.5 font-mono text-[9px] uppercase tracking-[0.14em] text-accent transition-colors hover:border-accent hover:bg-accent-soft ${FOCUS_RING}`}
+                >
+                  <X aria-hidden="true" size={10} />
+                  Clear
+                </button>
+              )}
+            </div>
+          )}
 
           {error && !summary && (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-[3px] border border-rose-200 bg-rose-50/70 px-4 py-3">
@@ -275,7 +309,7 @@ export function Dashboard() {
                           {chart.title}
                         </h2>
                       </figcaption>
-                      <div className="min-h-0 flex-1 border-b border-line pb-1">
+                      <div className="min-h-0 flex-1">
                         <ChartView
                           spec={chart.spec}
                           chartId={chart.chart_id}
@@ -298,7 +332,7 @@ export function Dashboard() {
         <div className="mx-auto max-w-3xl">
           <AskComposer
             value={prompt}
-            onChange={setPrompt}
+           onChange={setPrompt}
             onSubmit={ask}
             placeholder="Ask anything about your data…"
             ariaLabel="Ask a question about the data"

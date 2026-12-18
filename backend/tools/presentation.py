@@ -241,7 +241,8 @@ def build_chart_spec(
             text=names,
             locationmode="USA-states",
             colorscale=BRAND_SEQUENTIAL,
-            marker_line_color="#f5f0e4",
+            marker_line_color="rgba(29,26,21,0.22)",
+            marker_line_width=0.7,
             colorbar={"title": y},
         )
         return _finalize_spec(
@@ -250,11 +251,13 @@ def build_chart_spec(
             extra_layout={
                 "geo": {
                     "scope": "usa",
+                    "bgcolor": "rgba(0,0,0,0)",
                     "showframe": False,
                     "showcoastlines": False,
                     "showland": True,
                     "landcolor": "#efe9dc",
-                    "lakecolor": "#faf7ef",
+                    "lakecolor": "rgba(0,0,0,0)",
+                    "oceancolor": "rgba(0,0,0,0)",
                 },
                 "margin": {"l": 10, "r": 10, "t": 30, "b": 10},
             },

@@ -25,7 +25,7 @@ export function AskComposer({
 
   return (
     <form
-      className="flex items-end gap-2 rounded-[2px] border border-ink/70 bg-surface px-2 py-1.5 shadow-card transition-[border-color,box-shadow] duration-200 focus-within:border-accent focus-within:shadow-pop focus-within:ring-2 focus-within:ring-accent/15"
+      className="flex items-end gap-2 rounded-xl border border-ink/70 bg-surface px-2 py-1.5 shadow-card transition-[border-color,box-shadow] duration-200 focus-within:border-accent focus-within:shadow-pop focus-within:ring-2 focus-within:ring-accent/15"
       onSubmit={(event) => {
         event.preventDefault()
         if (canSend) onSubmit(value)
@@ -50,7 +50,7 @@ export function AskComposer({
         type="submit"
         disabled={!canSend}
         aria-label="Send message"
-        className={`grid h-8 w-8 shrink-0 place-items-center rounded-[2px] bg-brand text-sidebar transition-colors hover:bg-sidebar-accent disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-muted ${FOCUS_RING}`}
+        className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-brand text-sidebar transition-colors hover:bg-sidebar-accent disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-muted ${FOCUS_RING}`}
       >
         <ArrowUp size={16} strokeWidth={2.2} />
       </button>

@@ -11,16 +11,13 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = PROJECT_ROOT / "data"
 
 
-def _load_dotenv(path: Path) -> None:
-    """Load simple KEY=VALUE lines from .env without overriding real env vars.
-
-    Values are never logged. Supports comments, blank lines, `export ` prefixes
-    and single/double quoted values.
-    """
+def _read_dotenv(path: Path) -> dict[str, str]:
+    """Parse simple KEY=VALUE lines. Comments, blanks and quotes are handled."""
+    values: dict[str, str] = {}
     try:
         lines = path.read_text(encoding="utf-8").splitlines()
     except OSError:
-        return
+        return values
     for raw in lines:
         line = raw.strip()
         if not line or line.startswith("#") or "=" not in line:
@@ -32,11 +29,29 @@ def _load_dotenv(path: Path) -> None:
         value = value.strip()
         if len(value) >= 2 and value[0] == value[-1] and value[0] in {"'", '"'}:
             value = value[1:-1]
-        if key and key not in os.environ:
+        if key:
+            values[key] = value
+    return values
+
+
+def _load_dotenv_files(*paths: Path) -> None:
+    """Load .env files in order; later files override earlier ones.
+
+    Real environment variables always win, so deployments can configure the
+    app without editing files. Values are never logged.
+    """
+    existing = set(os.environ)
+    values: dict[str, str] = {}
+    for path in paths:
+        values.update(_read_dotenv(path))
+    for key, value in values.items():
+        if key not in existing:
             os.environ[key] = value
 
 
-_load_dotenv(PROJECT_ROOT / ".env")
+# .env holds shared settings; .env.local holds machine-specific overrides
+# (e.g. point local development back at llama.cpp while Vercel uses Groq).
+_load_dotenv_files(PROJECT_ROOT / ".env", PROJECT_ROOT / ".env.local")
 # Vercel functions run with a read-only project directory; only /tmp is writable.
 _ON_VERCEL = bool(os.getenv("VERCEL"))
 
